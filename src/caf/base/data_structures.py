@@ -461,7 +461,8 @@ class DVector:
 
         if self.zoning_system is None:
             if isinstance(sorted_data, pd.DataFrame):
-                sorted_data = sorted_data.squeeze()
+                # A single translated row still needs its segment index.
+                sorted_data = sorted_data.squeeze("columns")
             sorted_data.name = self.val_col
             return sorted_data, seg
 

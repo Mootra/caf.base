@@ -126,6 +126,24 @@ def test_expand_subset(drop: bool) -> None:
     assert original.input.subsets == {"age_ntem": [1, 3]}
 
 
+@pytest.mark.parametrize("drop", [True, False])
+def test_single_detail_value(drop: bool) -> None:
+    """A single rate can map to exactly one row and must keep its labelled index."""
+    original = Segmentation(
+        SegmentationInput(
+            naming_order=["age_ntem"],
+            enum_segments=[SegmentsSuper.AGE_NTEM],
+            subsets={"age_ntem": [3]},
+        )
+    )
+    data = pd.Series([3.5], index=original.ind(), name="val")
+    result = DVector(segmentation=original, import_data=data).translate_segment(
+        "age_ntem", "age_9", reverse=True, drop_from=drop
+    )
+    assert isinstance(result.data, pd.Series)
+    assert result.data.to_dict() == ({9: 3.5} if drop else {(3, 9): 3.5})
+
+
 def test_factored_translation() -> None:
     """The CSV with factors still supplies its full set of pairs in both directions."""
     age = SegmentsSuper.AGE.get_segment()
