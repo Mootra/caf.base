@@ -699,6 +699,8 @@ class Segmentation:
             new_conf.naming_order.append(to_seg.name)
         try:
             new_conf.enum_segments.append(SegmentsSuper(to_seg.name))
+            if reverse and from_seg.name in self.input.subsets:
+                new_conf.subsets[to_seg.name] = lookup.unique().tolist()
         except ValueError:
             new_conf.custom_segments.append(to_seg)
         return Segmentation(new_conf), lookup

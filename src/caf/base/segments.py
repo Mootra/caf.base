@@ -294,7 +294,13 @@ class Segment(BaseConfig):
             raise TypeError(f"invalid type for new_seg: {type(new_seg)}")
 
         if reverse:
-            forward = self._aggregation_lookup(new_seg, self)
+            # Validate against the complete grouping before selecting the
+            # requested groups. A subset still carries the full YAML lookup.
+            group = self
+            if self.name in SegmentsSuper.values():
+                group = SegmentsSuper(self.name).get_segment()
+            forward = self._aggregation_lookup(new_seg, group)
+            forward = forward[forward.isin(self.int_values)]
             lookup = pd.Series(forward.index, index=pd.Index(forward))
         else:
             lookup = self._aggregation_lookup(self, new_seg)

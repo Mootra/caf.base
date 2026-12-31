@@ -107,6 +107,25 @@ def test_missing_translation() -> None:
         SegmentsSuper.AGE_11.get_segment().translate_segment("ca")
 
 
+@pytest.mark.parametrize("drop", [True, False])
+def test_expand_subset(drop: bool) -> None:
+    """A subset on the aggregate axis limits the detailed rows too."""
+    original = Segmentation(
+        SegmentationInput(
+            naming_order=["age_ntem"],
+            enum_segments=[SegmentsSuper.AGE_NTEM],
+            subsets={"age_ntem": [1, 3]},
+        )
+    )
+    data = pd.Series([2.5, 4.5], index=original.ind())
+    result = DVector(segmentation=original, import_data=data).translate_segment(
+        "age_ntem", "age_9", reverse=True, drop_from=drop
+    )
+    assert result.segmentation.get_segment_values("age_9") == [1, 2, 3, 9]
+    assert result.data.tolist() == [2.5, 2.5, 2.5, 4.5]
+    assert original.input.subsets == {"age_ntem": [1, 3]}
+
+
 def test_factored_translation() -> None:
     """The CSV with factors still supplies its full set of pairs in both directions."""
     age = SegmentsSuper.AGE.get_segment()
