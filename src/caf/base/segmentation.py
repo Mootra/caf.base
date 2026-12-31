@@ -689,10 +689,11 @@ class Segmentation:
         to_seg, lookup = from_seg.translate_segment(to_seg, reverse=reverse)
         new_conf = self.input.model_copy(deep=True)
         if drop_from:
-            if SegmentsSuper(from_seg.name) in new_conf.enum_segments:
-                new_conf.enum_segments.remove(SegmentsSuper(from_seg.name))
-            else:
+            if from_seg in new_conf.custom_segments:
                 new_conf.custom_segments.remove(from_seg)
+            else:
+                new_conf.enum_segments.remove(SegmentsSuper(from_seg.name))
+                new_conf.subsets.pop(from_seg.name, None)
             new_conf.naming_order[new_conf.naming_order.index(from_seg.name)] = to_seg.name
         else:
             new_conf.naming_order.append(to_seg.name)
